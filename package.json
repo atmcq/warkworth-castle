@@ -1,0 +1,34 @@
+{
+  "name": "warkworth-castle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Three.js reconstruction of Warkworth Castle around 1400",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node scripts/server.js",
+    "vendor": "node scripts/vendor.js",
+    "build": "node scripts/build.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:browser": "npm run build && node --test tests/browser.test.js",
+    "lint": "eslint src scripts tests",
+    "format": "prettier --write src scripts tests index.html",
+    "check": "npm run lint && npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.3",
+    "three": "0.128.0"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 105,
+    "trailingComma": "all",
+    "semi": true
+  }
+}

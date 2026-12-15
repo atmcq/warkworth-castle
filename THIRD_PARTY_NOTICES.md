@@ -2,7 +2,7 @@
 
 ## Three.js r128 and BufferGeometryUtils
 
-The embedded [Three.js r128](https://github.com/mrdoob/three.js/tree/r128) code in `index.html` includes the following notice.
+The [Three.js r128](https://github.com/mrdoob/three.js/tree/r128) code in `vendor/three.js` and the standalone build includes the following notice.
 
 The MIT License
 
