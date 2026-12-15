@@ -24,16 +24,55 @@ Choose **Free walk** to explore without the guide text. Select **History** for n
 
 ![The broad south stair leading to the first-floor lobby](south-stair.jpg)
 
-## Run offline
+## Develop locally
 
-Download [index.html](index.html) using GitHub’s **Download raw file** button and open it in a browser with WebGL enabled. The single HTML file contains the model, materials, maps, movement code and rendering library. The historical reference links open online.
+Use Node.js 24 (or 22.13+) and npm. From the repository root run
+
+```sh
+npm ci
+npm start
+```
+
+Open [the local walkthrough](http://127.0.0.1:4173/). Set `PORT` to choose another port. Refresh the browser after editing. A static HTTP server is enough because the browser loads native ES modules. The start script serves only the walkthrough and binds to localhost.
+
+### Tests and tooling
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs fast Node tests for navigation, stairs, collision, movement, map scale and tour data. |
+| `npm run test:browser` | Builds the offline file and drives both versions through their public controls in Playwright. |
+| `npm run check` | Runs ESLint, unit tests, the build and browser tests. |
+| `npm run format` | Formats the source, scripts, HTML and tests with Prettier. |
+| `npm run build` | Writes a portable HTML file to `dist/Warkworth.html`. |
+
+Browser tests use installed Edge on Windows. On Linux or macOS run `npx playwright-core install chromium` once. Set `BROWSER_PATH` to use a specific Chromium executable on any platform. Tests start a temporary server on a free port and close it afterwards.
+
+### Where to make changes
+
+| Area | Entry point |
+| --- | --- |
+| Startup, render loop and event wiring | [src/main.js](src/main.js) |
+| Footprint, wall profiles, stairs and floor heights | [src/model/plan.js](src/model/plan.js) |
+| Tour stops, camera poses and descriptions | [src/model/tour.js](src/model/tour.js) |
+| Masonry, landscape, furnishings and lighting | [src/scene/index.js](src/scene/index.js) |
+| Walking, collision, stair travel and room detection | [src/navigation/index.js](src/navigation/index.js) |
+| Tour controls, live map and styles | [src/ui](src/ui) |
+| Regression coverage | [tests](tests) |
+
+Coordinates are in metres. X runs right and Z runs down the plan. Y is elevation. The grounds use level 0, the four tower surfaces use 6, 11, 17 and 22, and aerial stops use level 100. A stop supplies the floor height or an optional camera base height. The walker adds eye height.
+
+`buildWorld` constructs the scene once. Builders register collision boxes and map features as they place masonry and objects. The navigation module takes only those boxes and a terrain sampler. It has no DOM or Three.js dependencies. The map reads the same walls, openings and stair routes as the model. During an assisted climb, `navigation.floor()` tracks the visible map while `state.level` records the departure floor until landing.
+
+To add a tour stop, edit the ordered list in `src/model/tour.js` and update the tour tests. For a new doorway, edit the wall opening in [tower.js](src/scene/tower.js) or the exterior profile in the plan. Check the collision bounds, room detection and map on that floor.
+
+### Offline and hosted builds
+
+To open the walkthrough directly from disk, run `npm run build` and copy just `dist/Warkworth.html`. It includes the scripts, CSS, materials and library. The historical reference links open online. Generated files under `dist/` stay out of Git.
+
+GitHub Pages serves the repository root on `main`. The source version uses relative URLs so it can be hosted under a project subpath. The checked-in [Three.js module](vendor/three.js) is the only generated JavaScript in the source tree. Recreate it with `npm run vendor` after updating the pinned Three.js dependency. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Reconstructing the castle
 
 The [English Heritage phased plan and cutaway](https://www.english-heritage.org.uk/siteassets/home/visit/places-to-visit/warkworth-castle/history/warkworth-castle-and-hermitage-phased-plan.pdf) guide the tower footprint, rooms and circulation. The [Castle Studies Trust survey](https://castlestudiestrust.org/docs/Warkworth-Castle-surveys-report-CST.pdf#page=17) and [photographs of the stairs and lobby](https://piningforthewest.co.uk/2024/11/30/warkworth-castle-northumberland/) informed the entrance sequence.
 
 This is an independent interpretation. Some passages are simplified. Roofs, furnishings, colours, landscape, window tracery and the exact profile of the stair are conjectural. Later additions such as the collegiate church are omitted.
-
-## Technical notes
-
-GitHub Pages serves `index.html` directly from the root of `main`. The screenshots illustrate this README and are optional for the walkthrough. The bundled Three.js r128 library and BufferGeometryUtils retain the [Three.js MIT notice](THIRD_PARTY_NOTICES.md).

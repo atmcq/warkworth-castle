@@ -1,0 +1,26 @@
+name: Walkthrough checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run vendor
+      - run: git diff --exit-code -- vendor/three.js
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run check
